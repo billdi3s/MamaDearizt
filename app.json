@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Mama Dearizt",
+    "slug": "mama-dearizt",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "mamadearizt",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#1a0f0a"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.mamadearizt.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#1a0f0a"
+      },
+      "package": "com.mamadearizt.app"
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}

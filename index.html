@@ -1,0 +1,1271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="theme-color" content="#1a0a1f" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Pearl Day-Of" />
+<title>Pearl &mdash; Concert Day-Of</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='35%25'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.6' stop-color='%23ffd6f1'/%3E%3Cstop offset='1' stop-color='%237a2566'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='28' fill='url(%23g)'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #100612;
+    --bg-grad-1: #1f0a2a;
+    --bg-grad-2: #0a0510;
+    --panel: rgba(255, 255, 255, 0.04);
+    --panel-strong: rgba(255, 255, 255, 0.07);
+    --border: rgba(255, 220, 240, 0.12);
+    --ink: #fff5fb;
+    --ink-dim: #d6b8d0;
+    --ink-mute: #8d7a8d;
+    --accent: #ff7ed4;
+    --accent-2: #b67bff;
+    --good: #6fe6b1;
+    --warn: #ffd479;
+    --bad: #ff7a8a;
+    --pearl: radial-gradient(circle at 30% 30%, #ffffff 0%, #ffd6ee 35%, #d28ac4 70%, #4a1f4a 100%);
+    --safe-top: env(safe-area-inset-top);
+    --safe-bot: env(safe-area-inset-bottom);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.4;
+    overscroll-behavior-y: none;
+  }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 20% -10%, rgba(255, 126, 212, 0.18), transparent 50%),
+      radial-gradient(circle at 110% 10%, rgba(182, 123, 255, 0.18), transparent 50%),
+      linear-gradient(180deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 100%);
+    background-attachment: fixed;
+  }
+  .app {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: calc(var(--safe-top) + 12px) 16px calc(var(--safe-bot) + 88px);
+    min-height: 100vh;
+  }
+  header.top {
+    display: flex; align-items: center; gap: 12px;
+    padding: 6px 4px 18px;
+  }
+  .pearl-orb {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--pearl);
+    box-shadow: 0 0 18px rgba(255, 126, 212, 0.4), inset -3px -4px 8px rgba(0,0,0,0.25);
+    flex-shrink: 0;
+  }
+  header.top h1 {
+    margin: 0; font-size: 18px; font-weight: 600; letter-spacing: 0.2px;
+  }
+  header.top .sub {
+    font-size: 12px; color: var(--ink-mute); margin-top: 2px;
+  }
+  .clock {
+    margin-left: auto; text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .clock .t { font-size: 16px; font-weight: 600; }
+  .clock .d { font-size: 11px; color: var(--ink-mute); }
+
+  /* Tabs (top) */
+  nav.tabs {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 4px;
+    margin-bottom: 16px;
+    position: sticky; top: calc(var(--safe-top) + 4px);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    z-index: 5;
+  }
+  nav.tabs button {
+    appearance: none; border: 0; background: transparent;
+    color: var(--ink-dim);
+    padding: 9px 4px;
+    border-radius: 10px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    transition: background 0.15s, color 0.15s;
+  }
+  nav.tabs button svg { width: 18px; height: 18px; }
+  nav.tabs button.active {
+    background: linear-gradient(135deg, rgba(255,126,212,0.22), rgba(182,123,255,0.22));
+    color: var(--ink);
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.06);
+  }
+
+  section.view { display: none; }
+  section.view.active { display: block; animation: fade .18s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px);} to {opacity:1; transform: none;} }
+
+  h2.h {
+    font-size: 13px; font-weight: 600; letter-spacing: 0.6px;
+    text-transform: uppercase; color: var(--ink-mute);
+    margin: 18px 4px 8px;
+  }
+  h2.h:first-child { margin-top: 4px; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .card.strong { background: var(--panel-strong); }
+
+  .row {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .row + .row { margin-top: 10px; }
+  .grow { flex: 1; min-width: 0; }
+  .muted { color: var(--ink-mute); font-size: 12px; }
+  .dim { color: var(--ink-dim); }
+
+  input[type=text], input[type=time], input[type=datetime-local], textarea, select {
+    width: 100%;
+    background: rgba(0,0,0,0.25);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(255,126,212,0.15);
+  }
+  textarea { resize: vertical; min-height: 64px; }
+  label.field { display: block; }
+  label.field .lab {
+    display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--ink-mute); margin: 0 0 6px 4px;
+  }
+
+  button.btn, .btn {
+    appearance: none; border: 0;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #1a0a1f;
+    font-weight: 700;
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn.ghost {
+    background: rgba(255,255,255,0.06);
+    color: var(--ink);
+    border: 1px solid var(--border);
+  }
+  .btn.danger { background: rgba(255,122,138,0.18); color: var(--bad); border: 1px solid rgba(255,122,138,0.3); }
+  .btn.sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
+  .btn:active { transform: scale(0.97); }
+
+  /* toggle */
+  .toggle {
+    display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none;
+  }
+  .toggle input { display: none; }
+  .toggle .track {
+    width: 44px; height: 26px; border-radius: 14px;
+    background: rgba(255,255,255,0.12); position: relative; transition: background .15s;
+  }
+  .toggle .track::after {
+    content: ""; position: absolute; top: 3px; left: 3px;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: #fff; transition: transform .15s;
+  }
+  .toggle input:checked + .track {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  }
+  .toggle input:checked + .track::after { transform: translateX(18px); }
+
+  /* chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    color: var(--ink-dim);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .chip.on {
+    background: rgba(255,126,212,0.18);
+    border-color: rgba(255,126,212,0.4);
+    color: var(--ink);
+  }
+
+  /* list */
+  ul.list { list-style: none; margin: 0; padding: 0; }
+  ul.list li {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  ul.list li:last-child { border-bottom: 0; }
+  ul.list li .body { flex: 1; min-width: 0; }
+  ul.list li .body .ttl { font-size: 15px; }
+  ul.list li .body .meta { font-size: 12px; color: var(--ink-mute); margin-top: 1px; }
+
+  .check {
+    width: 22px; height: 22px; border-radius: 6px;
+    border: 1.5px solid var(--ink-mute);
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0; cursor: pointer;
+    background: transparent;
+  }
+  .check.on {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-color: transparent;
+  }
+  .check.on::after {
+    content: ""; width: 6px; height: 11px;
+    border: solid #1a0a1f; border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+  li.done .ttl { text-decoration: line-through; color: var(--ink-mute); }
+
+  .pill {
+    display: inline-block;
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 3px 7px; border-radius: 6px;
+    background: rgba(255,255,255,0.08);
+    color: var(--ink-dim);
+  }
+  .pill.warn { background: rgba(255,212,121,0.18); color: var(--warn); }
+  .pill.good { background: rgba(111,230,177,0.18); color: var(--good); }
+  .pill.bad  { background: rgba(255,122,138,0.18); color: var(--bad); }
+  .pill.accent { background: rgba(255,126,212,0.18); color: var(--accent); }
+
+  .countdown {
+    text-align: center;
+    padding: 18px 12px;
+    border-radius: 16px;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255,126,212,0.25), transparent 60%),
+      radial-gradient(circle at 80% 80%, rgba(182,123,255,0.25), transparent 60%),
+      rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .countdown .num {
+    font-size: 40px; font-weight: 700; letter-spacing: -0.5px;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(135deg, #fff, #ffd6ee 40%, #b67bff);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .countdown .lbl { font-size: 12px; color: var(--ink-mute); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+  .empty {
+    text-align: center; color: var(--ink-mute); font-size: 13px;
+    padding: 20px 10px;
+  }
+
+  .hstack { display: flex; gap: 8px; }
+  .hstack > * { flex: 1; }
+
+  .quick-text {
+    display: block; width: 100%;
+    text-align: left;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    padding: 11px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.45;
+    cursor: pointer;
+    font-family: inherit;
+    margin-bottom: 6px;
+    position: relative;
+    transition: background .12s;
+  }
+  .quick-text:hover, .quick-text:active { background: rgba(255,126,212,0.1); }
+  .quick-text .who { font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; display: block; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(96px + var(--safe-bot)); transform: translateX(-50%) translateY(20px);
+    background: rgba(255,126,212,0.95); color: #1a0a1f;
+    padding: 10px 16px; border-radius: 999px; font-weight: 600; font-size: 13px;
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+    z-index: 100;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.4);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  details.expand { margin-top: 8px; }
+  details.expand summary {
+    cursor: pointer; font-size: 12px; color: var(--ink-mute);
+    padding: 4px 0;
+    list-style: none;
+  }
+  details.expand summary::-webkit-details-marker { display: none; }
+  details.expand summary::after { content: " ▾"; }
+  details.expand[open] summary::after { content: " ▴"; }
+
+  .icon-btn {
+    appearance: none; border: 0; background: transparent;
+    color: var(--ink-mute); cursor: pointer;
+    padding: 6px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .icon-btn:hover { color: var(--ink); background: rgba(255,255,255,0.05); }
+  .icon-btn svg { width: 16px; height: 16px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* DND mode banner */
+  .dnd-banner {
+    background: linear-gradient(135deg, rgba(255,126,212,0.2), rgba(182,123,255,0.2));
+    border: 1px solid rgba(255,126,212,0.3);
+    color: var(--ink);
+    padding: 12px 14px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px;
+  }
+  .dnd-banner svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+  /* spot map (stuff tab) */
+  .spot-tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    background: rgba(182,123,255,0.18);
+    color: #e0c8ff;
+    border-radius: 999px;
+    margin-right: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="pearl-orb" aria-hidden="true"></div>
+    <div>
+      <h1>Hey Pearl <span style="opacity:.5;font-weight:400">·</span> Show Day</h1>
+      <div class="sub" id="show-sub">Set your showtime to start the countdown</div>
+    </div>
+    <div class="clock">
+      <div class="t" id="now-time">--:--</div>
+      <div class="d" id="now-date">--</div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button data-tab="home" class="active" aria-label="Home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8v10a2 2 0 01-2 2h-4v-7H9v7H5a2 2 0 01-2-2V11z"/></svg>
+      Home
+    </button>
+    <button data-tab="texts" aria-label="Texts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 11-3-6.2L21 4l-1 4 1 4z"/></svg>
+      Texts
+    </button>
+    <button data-tab="alarms" aria-label="Alarms">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M5 3L2 6M19 3l3 3"/></svg>
+      Alarms
+    </button>
+    <button data-tab="stuff" aria-label="Stuff">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><path d="M3.3 7L12 12l8.7-5M12 22V12"/></svg>
+      Stuff
+    </button>
+    <button data-tab="socials" aria-label="Socials">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+      Socials
+    </button>
+  </nav>
+
+  <!-- HOME -->
+  <section class="view active" data-view="home">
+    <div id="dnd-active" class="dnd-banner" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg>
+      <div><strong>Show mode is on.</strong> <span class="muted">Texts paused, auto-reply armed, socials on standby.</span></div>
+    </div>
+
+    <div class="countdown" id="countdown-card">
+      <div class="num" id="cd-num">—</div>
+      <div class="lbl" id="cd-lbl">Set showtime to start</div>
+    </div>
+
+    <div class="card">
+      <h2 class="h" style="margin-top:0">Showtime</h2>
+      <div class="row">
+        <label class="field grow">
+          <span class="lab">Doors / Showtime</span>
+          <input type="datetime-local" id="showtime-input" />
+        </label>
+        <button class="btn" id="save-showtime" style="align-self:flex-end">Save</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label class="field grow">
+          <span class="lab">Venue</span>
+          <input type="text" id="venue-input" placeholder="e.g. The Fillmore" />
+        </label>
+        <label class="field grow">
+          <span class="lab">City</span>
+          <input type="text" id="city-input" placeholder="SF" />
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="h" style="margin-top:0">Show mode</h2>
+      <div class="row">
+        <div class="grow">
+          <div>Lock the phone down on stage</div>
+          <div class="muted">Hides notifications, queues auto-reply, mutes social check-ins.</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="dnd-toggle">
+          <span class="track"></span>
+        </label>
+      </div>
+      <details class="expand">
+        <summary>What it actually does</summary>
+        <div class="muted" style="margin-top:6px">
+          This is a personal helper — it can't really silence iOS, but it gives you a single button to flip Pearl's whole game-day routine: auto-reply text is armed, the "left it somewhere" list is unlocked, the socials are set to "after the encore," and the next-up alarm is the post-show wind-down.
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2 class="h" style="margin-top:0">Up next</h2>
+      <ul class="list" id="upnext-list">
+        <li><div class="empty" style="padding:8px 0">No alarms yet — add some on the Alarms tab.</div></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2 class="h" style="margin-top:0">Quick add</h2>
+      <div class="grid2">
+        <button class="btn ghost" data-quick="left">Left something somewhere</button>
+        <button class="btn ghost" data-quick="alarm">New alarm</button>
+        <button class="btn ghost" data-quick="reply">Quick reply</button>
+        <button class="btn ghost" data-quick="post">Drafted post</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEXTS -->
+  <section class="view" data-view="texts">
+    <div class="card">
+      <h2 class="h" style="margin-top:0">Auto-reply</h2>
+      <div class="row">
+        <div class="grow">
+          <div>Armed for show day</div>
+          <div class="muted">When show mode is on, this is what people get if they text.</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="autoreply-toggle">
+          <span class="track"></span>
+        </label>
+      </div>
+      <label class="field" style="margin-top:10px">
+        <span class="lab">Auto-reply text</span>
+        <textarea id="autoreply-text" rows="3">on stage tonight — i'll text back after the encore xx</textarea>
+      </label>
+      <div class="hstack" style="margin-top:8px">
+        <button class="btn sm" id="copy-autoreply">Copy</button>
+        <button class="btn ghost sm" id="share-autoreply">Share</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="h" style="margin-top:0">Who actually needs a reply</h2>
+      <div class="muted" style="margin-bottom:8px">Drop names so you don't forget when the dust settles.</div>
+      <div class="row" style="gap:8px">
+        <input type="text" id="reply-name" placeholder="Name" />
+        <button class="btn sm" id="reply-add">Add</button>
+      </div>
+      <ul class="list" id="reply-list">
+        <li><div class="empty" style="padding:8px 0">Inbox zero. Keep it that way.</div></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2 class="h" style="margin-top:0">Quick replies</h2>
+      <div class="muted" style="margin-bottom:8px">Tap to copy — paste in iMessage.</div>
+      <div id="quick-replies"></div>
+      <details class="expand">
+        <summary>Add your own</summary>
+        <div class="row" style="margin-top:6px; gap:8px">
+          <input type="text" id="qr-tag" placeholder="who (mom, manager...)" style="flex:0 0 40%"/>
+          <input type="text" id="qr-text" placeholder="message" />
+          <button class="btn sm" id="qr-add">+</button>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ALARMS -->
+  <section class="view" data-view="alarms">
+    <div class="card">
+      <h2 class="h" style="margin-top:0">Show-day timeline</h2>
+      <div class="muted" style="margin-bottom:8px">Auto-built from your showtime. Tap a step to toggle done.</div>
+      <ul class="list" id="timeline-list">
+        <li><div class="empty" style="padding:8px 0">Set a showtime on the Home tab to generate this.</div></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2 class="h" style="margin-top:0">Custom alarms</h2>
+      <div class="row" style="gap:8px">
+        <input type="text" id="alarm-label" placeholder="Label (e.g. take meds)" />
+        <input type="time" id="alarm-time" style="flex:0 0 110px"/>
+        <button class="btn sm" id="alarm-add">+</button>
+      </div>
+      <ul class="list" id="alarm-list" style="margin-top:8px">
+        <li><div class="empty" style="padding:8px 0">No custom alarms yet.</div></li>
+      </ul>
+      <details class="expand">
+        <summary>About notifications</summary>
+        <div class="muted" style="margin-top:6px">
+          If this tab is open in your browser, alarms will ping you when they hit. For ironclad day-of, also set them in your phone's clock app — this is a copilot, not a replacement.
+        </div>
+        <button class="btn ghost sm" id="enable-notif" style="margin-top:8px">Enable browser notifications</button>
+      </details>
+    </div>
+  </section>
+
+  <!-- STUFF -->
+  <section class="view" data-view="stuff">
+    <div class="card">
+      <h2 class="h" style="margin-top:0">Pre-leave checklist</h2>
+      <ul class="list" id="checklist"></ul>
+      <details class="expand">
+        <summary>Add item</summary>
+        <div class="row" style="margin-top:6px; gap:8px">
+          <input type="text" id="check-new" placeholder="e.g. setlist, in-ears" />
+          <button class="btn sm" id="check-add">+</button>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2 class="h" style="margin-top:0">Where I left things</h2>
+      <div class="muted" style="margin-bottom:8px">For when past-you was kinder than future-you.</div>
+      <div class="row" style="gap:8px">
+        <input type="text" id="left-item" placeholder="what" style="flex:1"/>
+        <input type="text" id="left-spot" placeholder="where" style="flex:1"/>
+        <button class="btn sm" id="left-add">+</button>
+      </div>
+      <ul class="list" id="left-list" style="margin-top:8px">
+        <li><div class="empty" style="padding:8px 0">Nothing logged. Drop a sock somewhere and come back.</div></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2 class="h" style="margin-top:0">Usual hiding spots</h2>
+      <div class="muted" style="margin-bottom:8px">Tap any spot to remember the last thing you stashed there.</div>
+      <div class="chips" id="spots-chips"></div>
+    </div>
+  </section>
+
+  <!-- SOCIALS -->
+  <section class="view" data-view="socials">
+    <div class="card">
+      <h2 class="h" style="margin-top:0">Posting plan</h2>
+      <div class="chips" id="platform-chips">
+        <span class="chip on" data-plat="ig">Instagram</span>
+        <span class="chip on" data-plat="tt">TikTok</span>
+        <span class="chip on" data-plat="x">X</span>
+        <span class="chip" data-plat="threads">Threads</span>
+      </div>
+      <div class="muted" style="margin-top:8px">Toggle which ones you're feeding today.</div>
+    </div>
+
+    <div class="card">
+      <h2 class="h" style="margin-top:0">Drafted posts</h2>
+      <div id="posts-list"></div>
+      <details class="expand">
+        <summary>Add a draft</summary>
+        <div style="margin-top:6px">
+          <div class="row" style="gap:8px">
+            <select id="post-when" style="flex:0 0 40%">
+              <option value="pre">Pre-show</option>
+              <option value="sound">Soundcheck</option>
+              <option value="show">During (intermission)</option>
+              <option value="post">Post-show</option>
+              <option value="next">Next morning</option>
+            </select>
+            <input type="text" id="post-tag" placeholder="platform (ig, tt, x)" />
+          </div>
+          <textarea id="post-body" placeholder="caption…" style="margin-top:6px"></textarea>
+          <button class="btn sm" id="post-add" style="margin-top:6px">Save draft</button>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2 class="h" style="margin-top:0">Don't post 🚫</h2>
+      <div class="muted" style="margin-bottom:8px">Hard "no" list for tonight. Future-you says hi.</div>
+      <div class="row" style="gap:8px">
+        <input type="text" id="np-input" placeholder="setlist spoilers, opening act, etc." />
+        <button class="btn sm" id="np-add">+</button>
+      </div>
+      <ul class="list" id="np-list">
+        <li><div class="empty" style="padding:8px 0">Nothing forbidden. Live free.</div></li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast">copied</div>
+
+<script>
+"use strict";
+
+const STORAGE_KEY = "pearl-dayof-v1";
+
+const DEFAULTS = {
+  showtime: "",
+  venue: "",
+  city: "",
+  dnd: false,
+  autoreply: {
+    on: true,
+    text: "on stage tonight — i'll text back after the encore xx"
+  },
+  replies: [],
+  quickReplies: [
+    { tag: "mom",     text: "love you, in the green room <3 will call tmrw" },
+    { tag: "manager", text: "headed to soundcheck — call me after 6" },
+    { tag: "fan",     text: "thank you so much, see you tonight!! 💖" },
+    { tag: "press",   text: "passing this to my publicist, she'll be in touch" },
+    { tag: "friend",  text: "post-show drinks?? same place??" }
+  ],
+  timelineDone: {},
+  alarms: [],
+  alarmFired: {},
+  checklist: [
+    { id: "phone-charger", text: "Phone + charger", done: false },
+    { id: "id",            text: "ID / wallet",      done: false },
+    { id: "setlist",       text: "Setlist",          done: false },
+    { id: "in-ears",       text: "In-ears + backups", done: false },
+    { id: "water",         text: "Water bottle",     done: false },
+    { id: "throat",        text: "Throat coat / lozenges", done: false },
+    { id: "outfit",        text: "Outfit + backup",  done: false },
+    { id: "meds",          text: "Meds",             done: false },
+    { id: "all-access",    text: "All-access pass",  done: false }
+  ],
+  leftThings: [],
+  spots: ["dressing room","tour bus","green room","piano bench","hotel safe","car","mom's bag","makeup table"],
+  platforms: { ig: true, tt: true, x: true, threads: false },
+  posts: [
+    { id: "p1", when: "pre",   tag: "ig", body: "less than an hour. see you out there. 💋" },
+    { id: "p2", when: "post",  tag: "ig", body: "tonight. thank you [CITY]. every single one of you. 🤍" },
+    { id: "p3", when: "post",  tag: "x",  body: "[CITY] you were a dream." },
+    { id: "p4", when: "next",  tag: "tt", body: "soundcheck bloopers from last night 🫣" }
+  ],
+  noPost: ["setlist spoilers","openers no one's announced","anything from the dressing room","beef of any kind"]
+};
+
+let state = load();
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(DEFAULTS);
+    const parsed = JSON.parse(raw);
+    return Object.assign(structuredClone(DEFAULTS), parsed);
+  } catch (e) {
+    return structuredClone(DEFAULTS);
+  }
+}
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+// --- toast --------------------------------------------------
+const toast = document.getElementById("toast");
+let toastTimer;
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 1600);
+}
+
+async function copyText(t) {
+  try {
+    await navigator.clipboard.writeText(t);
+    showToast("copied");
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = t; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy"); ta.remove();
+    showToast("copied");
+  }
+}
+
+// --- tabs ---------------------------------------------------
+document.querySelectorAll("nav.tabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const tab = btn.dataset.tab;
+    document.querySelectorAll("section.view").forEach(v => v.classList.toggle("active", v.dataset.view === tab));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+});
+
+function switchTab(tab) {
+  const btn = document.querySelector(`nav.tabs button[data-tab="${tab}"]`);
+  if (btn) btn.click();
+}
+
+// --- clock & countdown -------------------------------------
+function pad(n) { return n.toString().padStart(2, "0"); }
+function fmtTime(d) { return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+function fmtDate(d) {
+  return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+}
+function tick() {
+  const now = new Date();
+  document.getElementById("now-time").textContent = fmtTime(now);
+  document.getElementById("now-date").textContent = fmtDate(now);
+  renderCountdown();
+  renderUpNext();
+  checkAlarms(now);
+}
+setInterval(tick, 1000 * 15);
+
+function renderCountdown() {
+  const numEl = document.getElementById("cd-num");
+  const lblEl = document.getElementById("cd-lbl");
+  const sub = document.getElementById("show-sub");
+  if (!state.showtime) {
+    numEl.textContent = "—";
+    lblEl.textContent = "Set showtime to start";
+    sub.textContent = "Set your showtime to start the countdown";
+    return;
+  }
+  const show = new Date(state.showtime);
+  const now = new Date();
+  const diff = show - now;
+  const venue = state.venue ? state.venue + (state.city ? ", " + state.city : "") : "";
+  sub.textContent = (venue ? venue + " · " : "") + show.toLocaleString(undefined, {weekday:"short",hour:"numeric",minute:"2-digit"});
+  if (diff <= 0) {
+    const since = -diff;
+    if (since < 3 * 3600 * 1000) {
+      numEl.textContent = "🎤";
+      lblEl.textContent = "Showtime";
+    } else {
+      numEl.textContent = "🌙";
+      lblEl.textContent = "After the encore";
+    }
+    return;
+  }
+  const hrs = Math.floor(diff / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  if (hrs >= 24) {
+    const days = Math.floor(hrs / 24);
+    const rh = hrs % 24;
+    numEl.textContent = days + "d " + rh + "h";
+  } else if (hrs >= 1) {
+    numEl.textContent = hrs + "h " + pad(mins) + "m";
+  } else {
+    numEl.textContent = pad(mins) + "m";
+  }
+  lblEl.textContent = "Until showtime";
+}
+
+// --- showtime inputs ---------------------------------------
+const showInput = document.getElementById("showtime-input");
+const venueInput = document.getElementById("venue-input");
+const cityInput = document.getElementById("city-input");
+showInput.value = state.showtime;
+venueInput.value = state.venue;
+cityInput.value = state.city;
+
+document.getElementById("save-showtime").addEventListener("click", () => {
+  state.showtime = showInput.value;
+  state.venue = venueInput.value.trim();
+  state.city = cityInput.value.trim();
+  save();
+  renderCountdown();
+  renderTimeline();
+  renderUpNext();
+  showToast("showtime set");
+});
+venueInput.addEventListener("blur", () => { state.venue = venueInput.value.trim(); save(); renderCountdown(); });
+cityInput.addEventListener("blur", () => { state.city = cityInput.value.trim(); save(); renderCountdown(); });
+
+// --- DND ---------------------------------------------------
+const dndToggle = document.getElementById("dnd-toggle");
+dndToggle.checked = state.dnd;
+document.getElementById("dnd-active").style.display = state.dnd ? "" : "none";
+dndToggle.addEventListener("change", () => {
+  state.dnd = dndToggle.checked;
+  document.getElementById("dnd-active").style.display = state.dnd ? "" : "none";
+  save();
+  showToast(state.dnd ? "show mode on" : "show mode off");
+});
+
+// --- AUTO-REPLY -------------------------------------------
+const arToggle = document.getElementById("autoreply-toggle");
+const arText   = document.getElementById("autoreply-text");
+arToggle.checked = state.autoreply.on;
+arText.value = state.autoreply.text;
+arToggle.addEventListener("change", () => { state.autoreply.on = arToggle.checked; save(); });
+arText.addEventListener("input", () => { state.autoreply.text = arText.value; save(); });
+document.getElementById("copy-autoreply").addEventListener("click", () => copyText(state.autoreply.text));
+document.getElementById("share-autoreply").addEventListener("click", async () => {
+  if (navigator.share) {
+    try { await navigator.share({ text: state.autoreply.text }); } catch {}
+  } else {
+    copyText(state.autoreply.text);
+  }
+});
+
+// --- REPLY LIST -------------------------------------------
+const replyName = document.getElementById("reply-name");
+const replyList = document.getElementById("reply-list");
+function renderReplies() {
+  replyList.innerHTML = "";
+  if (state.replies.length === 0) {
+    replyList.innerHTML = `<li><div class="empty" style="padding:8px 0">Inbox zero. Keep it that way.</div></li>`;
+    return;
+  }
+  state.replies.forEach(r => {
+    const li = document.createElement("li");
+    if (r.done) li.classList.add("done");
+    li.innerHTML = `
+      <div class="check ${r.done ? "on" : ""}"></div>
+      <div class="body">
+        <div class="ttl">${esc(r.name)}</div>
+        <div class="meta">added ${timeAgo(r.added)}</div>
+      </div>
+      <button class="icon-btn" data-act="del" aria-label="Delete">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>`;
+    li.querySelector(".check").addEventListener("click", () => {
+      r.done = !r.done; save(); renderReplies();
+    });
+    li.querySelector("[data-act=del]").addEventListener("click", e => {
+      e.stopPropagation();
+      state.replies = state.replies.filter(x => x !== r); save(); renderReplies();
+    });
+    replyList.appendChild(li);
+  });
+}
+document.getElementById("reply-add").addEventListener("click", () => {
+  const n = replyName.value.trim();
+  if (!n) return;
+  state.replies.push({ name: n, done: false, added: Date.now() });
+  replyName.value = "";
+  save(); renderReplies();
+});
+replyName.addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("reply-add").click(); });
+
+// --- QUICK REPLIES ----------------------------------------
+const qrContainer = document.getElementById("quick-replies");
+function renderQuickReplies() {
+  qrContainer.innerHTML = "";
+  state.quickReplies.forEach((q, i) => {
+    const b = document.createElement("button");
+    b.className = "quick-text";
+    b.innerHTML = `<span class="who">${esc(q.tag)}</span>${esc(q.text)}`;
+    b.addEventListener("click", () => copyText(q.text));
+    const x = document.createElement("button");
+    x.className = "icon-btn";
+    x.style.position = "absolute"; x.style.right = "4px"; x.style.top = "4px";
+    x.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>`;
+    x.addEventListener("click", e => {
+      e.stopPropagation();
+      state.quickReplies.splice(i,1); save(); renderQuickReplies();
+    });
+    b.appendChild(x);
+    qrContainer.appendChild(b);
+  });
+}
+document.getElementById("qr-add").addEventListener("click", () => {
+  const tag = document.getElementById("qr-tag").value.trim() || "note";
+  const text = document.getElementById("qr-text").value.trim();
+  if (!text) return;
+  state.quickReplies.push({ tag, text });
+  document.getElementById("qr-tag").value = "";
+  document.getElementById("qr-text").value = "";
+  save(); renderQuickReplies();
+});
+
+// --- TIMELINE ---------------------------------------------
+function timelineSteps() {
+  if (!state.showtime) return [];
+  const show = new Date(state.showtime).getTime();
+  // offsets in minutes before showtime
+  const tpl = [
+    { id: "wake",    label: "Wake + water",            offset: 9 * 60 },
+    { id: "warm",    label: "Vocal warm-ups",          offset: 6 * 60 },
+    { id: "eat",     label: "Real meal (not just coffee)", offset: 5 * 60 },
+    { id: "pack",    label: "Final pack check",        offset: 4 * 60 + 30 },
+    { id: "leave",   label: "Leave for venue",         offset: 3 * 60 + 30 },
+    { id: "sound",   label: "Soundcheck",              offset: 3 * 60 },
+    { id: "hair",    label: "Hair + makeup",           offset: 2 * 60 },
+    { id: "fit",     label: "Get into outfit",         offset: 75 },
+    { id: "stretch", label: "Stretch + breathe",       offset: 30 },
+    { id: "phone",   label: "Phone away, show mode ON", offset: 15 },
+    { id: "stage",   label: "Stage",                   offset: 0 },
+    { id: "wind",    label: "Wind-down + hydrate",     offset: -90 }
+  ];
+  return tpl.map(s => ({ ...s, when: show - s.offset * 60000 }));
+}
+
+const tlList = document.getElementById("timeline-list");
+function renderTimeline() {
+  const steps = timelineSteps();
+  if (steps.length === 0) {
+    tlList.innerHTML = `<li><div class="empty" style="padding:8px 0">Set a showtime on the Home tab to generate this.</div></li>`;
+    return;
+  }
+  const now = Date.now();
+  tlList.innerHTML = "";
+  steps.forEach(s => {
+    const done = state.timelineDone[s.id];
+    const past = s.when < now;
+    const li = document.createElement("li");
+    if (done) li.classList.add("done");
+    const when = new Date(s.when);
+    const pill = past && !done ? `<span class="pill bad">past</span>` :
+                 (s.when - now < 30 * 60000 && s.when > now) ? `<span class="pill warn">soon</span>` :
+                 (s.id === "stage") ? `<span class="pill accent">⭐</span>` : "";
+    li.innerHTML = `
+      <div class="check ${done ? "on" : ""}"></div>
+      <div class="body">
+        <div class="ttl">${esc(s.label)} ${pill}</div>
+        <div class="meta">${fmtTime(when)} · ${rel(s.when - now)}</div>
+      </div>`;
+    li.querySelector(".check").addEventListener("click", () => {
+      state.timelineDone[s.id] = !done; save(); renderTimeline(); renderUpNext();
+    });
+    tlList.appendChild(li);
+  });
+}
+
+function rel(ms) {
+  const abs = Math.abs(ms);
+  const sign = ms >= 0 ? "in " : "";
+  const post = ms >= 0 ? "" : " ago";
+  if (abs < 60000) return "now";
+  const m = Math.round(abs / 60000);
+  if (m < 60) return sign + m + "m" + post;
+  const h = Math.floor(m / 60), rm = m % 60;
+  if (h < 24) return sign + h + "h " + pad(rm) + "m" + post;
+  const d = Math.floor(h / 24);
+  return sign + d + "d" + post;
+}
+
+function renderUpNext() {
+  const up = document.getElementById("upnext-list");
+  const steps = timelineSteps().filter(s => !state.timelineDone[s.id] && s.when > Date.now());
+  const next = steps.slice(0, 3);
+  if (next.length === 0) {
+    up.innerHTML = `<li><div class="empty" style="padding:8px 0">${state.showtime ? "All caught up — go enjoy it." : "No alarms yet — add some on the Alarms tab."}</div></li>`;
+    return;
+  }
+  up.innerHTML = "";
+  next.forEach(s => {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <div class="pill accent">${fmtTime(new Date(s.when))}</div>
+      <div class="body">
+        <div class="ttl">${esc(s.label)}</div>
+        <div class="meta">${rel(s.when - Date.now())}</div>
+      </div>`;
+    up.appendChild(li);
+  });
+}
+
+// --- CUSTOM ALARMS ---------------------------------------
+const alarmList = document.getElementById("alarm-list");
+function renderAlarms() {
+  if (state.alarms.length === 0) {
+    alarmList.innerHTML = `<li><div class="empty" style="padding:8px 0">No custom alarms yet.</div></li>`;
+    return;
+  }
+  alarmList.innerHTML = "";
+  state.alarms.forEach(a => {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <div class="pill ${a.on ? "good" : ""}">${a.time}</div>
+      <div class="body"><div class="ttl">${esc(a.label)}</div></div>
+      <label class="toggle">
+        <input type="checkbox" ${a.on ? "checked" : ""}>
+        <span class="track"></span>
+      </label>
+      <button class="icon-btn" aria-label="Delete">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>`;
+    li.querySelector("input").addEventListener("change", e => { a.on = e.target.checked; save(); });
+    li.querySelector(".icon-btn").addEventListener("click", () => {
+      state.alarms = state.alarms.filter(x => x !== a); save(); renderAlarms();
+    });
+    alarmList.appendChild(li);
+  });
+}
+document.getElementById("alarm-add").addEventListener("click", () => {
+  const lbl = document.getElementById("alarm-label").value.trim();
+  const t = document.getElementById("alarm-time").value;
+  if (!lbl || !t) { showToast("need label + time"); return; }
+  state.alarms.push({ id: Date.now().toString(36), label: lbl, time: t, on: true });
+  document.getElementById("alarm-label").value = "";
+  document.getElementById("alarm-time").value = "";
+  save(); renderAlarms();
+});
+
+document.getElementById("enable-notif").addEventListener("click", async () => {
+  if (!("Notification" in window)) { showToast("not supported"); return; }
+  const p = await Notification.requestPermission();
+  showToast("notifications " + p);
+});
+
+function checkAlarms(now) {
+  const today = pad(now.getHours()) + ":" + pad(now.getMinutes());
+  const key = now.toDateString() + " " + today;
+  state.alarms.forEach(a => {
+    if (!a.on) return;
+    if (a.time === today && state.alarmFired[key + a.id] !== true) {
+      state.alarmFired[key + a.id] = true;
+      save();
+      ping(a.label);
+    }
+  });
+}
+function ping(label) {
+  showToast("⏰ " + label);
+  if ("Notification" in window && Notification.permission === "granted") {
+    new Notification("Pearl ⏰", { body: label });
+  }
+  if ("vibrate" in navigator) navigator.vibrate([120, 60, 120]);
+}
+
+// --- CHECKLIST -------------------------------------------
+const checklistEl = document.getElementById("checklist");
+function renderChecklist() {
+  checklistEl.innerHTML = "";
+  state.checklist.forEach(c => {
+    const li = document.createElement("li");
+    if (c.done) li.classList.add("done");
+    li.innerHTML = `
+      <div class="check ${c.done ? "on" : ""}"></div>
+      <div class="body"><div class="ttl">${esc(c.text)}</div></div>
+      <button class="icon-btn" aria-label="Delete">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>`;
+    li.querySelector(".check").addEventListener("click", () => { c.done = !c.done; save(); renderChecklist(); });
+    li.querySelector(".icon-btn").addEventListener("click", () => {
+      state.checklist = state.checklist.filter(x => x !== c); save(); renderChecklist();
+    });
+    checklistEl.appendChild(li);
+  });
+}
+document.getElementById("check-add").addEventListener("click", () => {
+  const t = document.getElementById("check-new").value.trim();
+  if (!t) return;
+  state.checklist.push({ id: Date.now().toString(36), text: t, done: false });
+  document.getElementById("check-new").value = "";
+  save(); renderChecklist();
+});
+
+// --- LEFT THINGS -----------------------------------------
+const leftList = document.getElementById("left-list");
+function renderLeft() {
+  if (state.leftThings.length === 0) {
+    leftList.innerHTML = `<li><div class="empty" style="padding:8px 0">Nothing logged. Drop a sock somewhere and come back.</div></li>`;
+    return;
+  }
+  leftList.innerHTML = "";
+  state.leftThings.slice().reverse().forEach(l => {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <div class="body">
+        <div class="ttl">${esc(l.item)} <span class="spot-tag">${esc(l.spot)}</span></div>
+        <div class="meta">${timeAgo(l.added)}</div>
+      </div>
+      <button class="btn ghost sm">found</button>`;
+    li.querySelector("button").addEventListener("click", () => {
+      state.leftThings = state.leftThings.filter(x => x !== l); save(); renderLeft();
+      showToast("found 🙌");
+    });
+    leftList.appendChild(li);
+  });
+}
+document.getElementById("left-add").addEventListener("click", () => {
+  const item = document.getElementById("left-item").value.trim();
+  const spot = document.getElementById("left-spot").value.trim();
+  if (!item || !spot) { showToast("need both"); return; }
+  state.leftThings.push({ item, spot, added: Date.now() });
+  if (!state.spots.includes(spot.toLowerCase())) {
+    state.spots.unshift(spot.toLowerCase());
+    state.spots = state.spots.slice(0, 16);
+  }
+  document.getElementById("left-item").value = "";
+  document.getElementById("left-spot").value = "";
+  save(); renderLeft(); renderSpots();
+});
+
+const spotsChips = document.getElementById("spots-chips");
+function renderSpots() {
+  spotsChips.innerHTML = "";
+  state.spots.forEach(sp => {
+    const c = document.createElement("span");
+    c.className = "chip";
+    c.textContent = sp;
+    c.addEventListener("click", () => {
+      const found = state.leftThings.slice().reverse().find(x => x.spot.toLowerCase() === sp);
+      if (found) showToast(found.item + " · " + sp);
+      else { document.getElementById("left-spot").value = sp; showToast("→ log to " + sp); }
+    });
+    spotsChips.appendChild(c);
+  });
+}
+
+// --- POSTS ----------------------------------------------
+document.querySelectorAll("#platform-chips .chip").forEach(c => {
+  const p = c.dataset.plat;
+  c.classList.toggle("on", !!state.platforms[p]);
+  c.addEventListener("click", () => {
+    state.platforms[p] = !state.platforms[p];
+    c.classList.toggle("on", state.platforms[p]);
+    save();
+  });
+});
+
+const postsList = document.getElementById("posts-list");
+const WHEN_LABEL = { pre: "Pre-show", sound: "Soundcheck", show: "Intermission", post: "Post-show", next: "Next morning" };
+
+function renderPosts() {
+  postsList.innerHTML = "";
+  if (state.posts.length === 0) {
+    postsList.innerHTML = `<div class="empty">No drafts yet.</div>`;
+    return;
+  }
+  ["pre","sound","show","post","next"].forEach(when => {
+    const group = state.posts.filter(p => p.when === when);
+    if (group.length === 0) return;
+    const h = document.createElement("div");
+    h.innerHTML = `<div class="muted" style="margin:10px 0 4px; font-size:11px; text-transform:uppercase; letter-spacing:0.5px">${WHEN_LABEL[when]}</div>`;
+    postsList.appendChild(h);
+    group.forEach(p => {
+      const filled = p.body.replace(/\[CITY\]/g, state.city || "[CITY]").replace(/\[VENUE\]/g, state.venue || "[VENUE]");
+      const card = document.createElement("button");
+      card.className = "quick-text";
+      card.innerHTML = `<span class="who">${esc(p.tag)} · ${WHEN_LABEL[when]}</span>${esc(filled)}`;
+      card.addEventListener("click", () => copyText(filled));
+      const x = document.createElement("button");
+      x.className = "icon-btn";
+      x.style.position = "absolute"; x.style.right = "4px"; x.style.top = "4px";
+      x.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>`;
+      x.addEventListener("click", e => {
+        e.stopPropagation();
+        state.posts = state.posts.filter(q => q !== p); save(); renderPosts();
+      });
+      card.appendChild(x);
+      postsList.appendChild(card);
+    });
+  });
+}
+document.getElementById("post-add").addEventListener("click", () => {
+  const when = document.getElementById("post-when").value;
+  const tag = document.getElementById("post-tag").value.trim() || "ig";
+  const body = document.getElementById("post-body").value.trim();
+  if (!body) return;
+  state.posts.push({ id: Date.now().toString(36), when, tag, body });
+  document.getElementById("post-body").value = "";
+  document.getElementById("post-tag").value = "";
+  save(); renderPosts();
+});
+
+// --- NO POST -------------------------------------------
+const npList = document.getElementById("np-list");
+function renderNP() {
+  if (state.noPost.length === 0) {
+    npList.innerHTML = `<li><div class="empty" style="padding:8px 0">Nothing forbidden. Live free.</div></li>`;
+    return;
+  }
+  npList.innerHTML = "";
+  state.noPost.forEach((n, i) => {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <div class="pill bad">no</div>
+      <div class="body"><div class="ttl">${esc(n)}</div></div>
+      <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>`;
+    li.querySelector("button").addEventListener("click", () => {
+      state.noPost.splice(i,1); save(); renderNP();
+    });
+    npList.appendChild(li);
+  });
+}
+document.getElementById("np-add").addEventListener("click", () => {
+  const v = document.getElementById("np-input").value.trim();
+  if (!v) return;
+  state.noPost.push(v);
+  document.getElementById("np-input").value = "";
+  save(); renderNP();
+});
+
+// --- QUICK ADD buttons ----------------------------------
+document.querySelectorAll("[data-quick]").forEach(b => {
+  b.addEventListener("click", () => {
+    const q = b.dataset.quick;
+    if (q === "left") { switchTab("stuff"); setTimeout(() => document.getElementById("left-item").focus(), 220); }
+    if (q === "alarm") { switchTab("alarms"); setTimeout(() => document.getElementById("alarm-label").focus(), 220); }
+    if (q === "reply") { switchTab("texts"); setTimeout(() => document.getElementById("qr-text").focus(), 220); }
+    if (q === "post")  { switchTab("socials"); setTimeout(() => document.getElementById("post-body").focus(), 220); }
+  });
+});
+
+// --- helpers --------------------------------------------
+function esc(s) {
+  return (s || "").toString()
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function timeAgo(ts) {
+  if (!ts) return "";
+  const s = Math.floor((Date.now() - ts) / 1000);
+  if (s < 60) return s + "s ago";
+  const m = Math.floor(s / 60);
+  if (m < 60) return m + "m ago";
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + "h ago";
+  return Math.floor(h / 24) + "d ago";
+}
+
+// --- initial render -------------------------------------
+renderReplies();
+renderQuickReplies();
+renderTimeline();
+renderAlarms();
+renderChecklist();
+renderLeft();
+renderSpots();
+renderPosts();
+renderNP();
+tick();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
